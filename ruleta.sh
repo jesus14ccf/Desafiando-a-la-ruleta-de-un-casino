@@ -40,30 +40,101 @@ function helpPanel(){
 function martingala(){
   
   echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Dinero actual:${endColour} ${yellowColour}$money€${endColour}\n"
-  echo -ne "[+] Cuanto dinero tienes pensado apostar? --> " && read apuesta_inicial
-  echo -ne "[+] ¿A que deseas apostar continuamente (par/impar)? --> " && read par_impar
+  echo -ne "${yellowColour}[+]${endColour} ${grayColour}Cuanto dinero tienes pensado apostar?${endColour} ${yellowColour}-->${endColour} " && read apuesta_inicial
+  echo -ne "${yellowColour}[+]${endColour} ${grayColour}¿A que deseas apostar continuamente${grayColour} ${blueColour}(par/impar)${endColour}${grayColour}?${endColour} ${yellowColour}-->${endColour} " && read par_impar
 
-  echo -e "\n[+] Vamos a jugar con una cantidad inicial de $apuesta_inicial€ a $par_impar"
- 
+  echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Vamos a jugar con una cantidad inicial de${endColour} ${blueColour}$apuesta_inicial€${endColour} ${grayColour}a${endColour} ${blueColour}$par_impar${endColour}"
+  
+
+  backup_apuestaInicial=$apuesta_inicial
+
   tput civis 
+
+  declare contador_tiradas=0
+  declare contador_pares=0
+  declare jugadas_malas=" "
+  declare contador_0=0 
+  declare contador_impares=0
+
   while true; do
+    contador_tiradas=$(($contador_tiradas+1))
+    money=$(($money - $apuesta_inicial))
+#    echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Acabas de apostar${endColour} ${yellowColour}$apuesta_inicial€${endColour} ${grayColour}y tienes${endColour} ${yellowColour}$money€${endColour}" 
+
     random_number="$(($RANDOM % 37))"
-    echo -e "\n[+] Ha salido el numero $random_number"
-      
-    if [ "$(($random_number % 2))" -eq 0 ]; then
-      
-      if [ "$random_number" -eq 0 ]; then 
-        echo -e "\n[+] Ha salido el 0 por lo tando perdemos"
-      else 
-        echo -e "\n[+] El numero que ha salido es par"
+    
+#    echo -e "${yellowColour}[+]${endColour} ${grayColour}Ha salido el numero${endColour} ${greenColour}$random_number${endColour}"
+    
+     if [ ! "$money" -lt 0 ]; then
+        if [ "$par_impar" == "par" ]; then 
+            if [ "$(($random_number % 2))" -eq 0 ]; then
+              
+                if [ "$random_number" -eq 0 ]; then 
+#                 echo -e "\n${redColour}[!] Ha salido el 0 por lo tando perdemos${endColour}"
+                  contador_0=$(($contador_0+1))
+
+                  apuesta_inicial=$(($apuesta_inicial*2))
+                  jugadas_malas+="$random_number "
+                else    
+#                 echo -e "\n${yellowColour}[+]${endColour} ${greenColour}El numero que ha salido es par, ganas!!${endColour}"
+                  contador_pares=$(($contador_pares+1))
+                  reward=$(($apuesta_inicial*2))
+
+#                 echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Ganas un total de${endColour} ${yellowColour}$reward€${endColour}"
+                  money=$(($money + $reward))
+                  jugadas_malas=""
+
+#                  echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Tienes${endColour} ${yellowColour}$money€${endColour}"
+
+                  apuesta_inicial=$backup_apuestaInicial
+                fi
+            else
+#              echo -e "\n${redColour}[!] El numero que ha salido es impar, has perdido${endColour}"
+               apuesta_inicial=$(($apuesta_inicial*2))
+
+               jugadas_malas+="$random_number "
+            fi
+        fi
+
+       if [ "$par_impar" == "impar" ]; then 
+          if [ "$(($random_number % 2))" -eq 1 ]; then
+            
+              if [ "$random_number" -eq 0 ]; then 
+#                echo -e "\n${redColour}[!] Ha salido el 0"
+                contador_0=$(($contador_0+1))
+
+                apuesta_inicial=$(($apuesta_inicial*2))
+                jugadas_malas+="$random_number "
+              else    
+#                echo -e "\n${yellowColour}[+]${endColour} ${greenColour}El numero que ha salido es impar, ganas!!${endColour}"
+                contador_impares=$(($contador_impares+1))
+                reward=$(($apuesta_inicial*2))
+
+#                echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Ganas un total de${endColour} ${yellowColour}$reward€${endColour}"
+                money=$(($money + $reward))
+                jugadas_malas=""
+#                echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Tienes${endColour} ${yellowColour}$money€${endColour}"
+
+                apuesta_inicial=$backup_apuestaInicial
+              fi
+          else
+#             echo -e "\n${redColour}[!] El numero que ha salido es par, has perdido${endColour}"
+             apuesta_inicial=$(($apuesta_inicial*2))
+             contador_pares=$(($contador_pares+1))
+
+             jugadas_malas+="$random_number "
+          fi
       fi
 
-     else
-       echo -e "\n[+] El numero que ha salido es impar"
+    else
+      echo -e "\n${redColour}[!] Te has quedado sin dinero${endColour}"
+      echo -e "\n${redColour}[!] Han sido un total de $(($contador_tiradas-1)) tiradas${endColour}"
+      echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Han sido un total de${endColour} ${yellowColour}$contador_pares${endColour} ${grayColour}numeros pares${endColour}"
+      echo -e "\n${redColour}[!] Han sido un total de [ $jugadas_malas ] jugadas malas consecutivas${endColour}"
+     
+      tput cnorm; exit 0
      fi
-     sleep 2
-
-  done  
+  done
   tput cnorm #recupero el cursor
 
 }
