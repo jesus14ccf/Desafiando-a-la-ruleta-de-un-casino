@@ -151,34 +151,49 @@ function inverseLabrouchere(){
   echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Comenzamos con la secuencia${endColour} ${greenColour}[${my_sequence[@]}]${endColour}"
   
   apuesta=$((${my_sequence[0]} + ${my_sequence[-1]}))
+  money=$(($money - $apuesta))
 
-  #Eliminamos con unset la posicion 0 del array y la ultima
-  unset my_sequence[0]
-  unset my_sequence[-1]
-  #Las posiciones del array se van a modificar por lo tanto hacemos esto para que se actualicen eliminando los extremos
-  my_sequence=(${my_sequence[@]})
 
-  echo -e "${yellowColour}[+]${endColour} ${grayColour}Invertimos${endColour} ${yellowColour}$apuesta€${endColour} ${grayColour}y nuestra secuencia se queda en${endColour} ${greenColour}[${my_sequence[@]}]${endColour}\n"
+  echo -e "${yellowColour}[+]${endColour} ${grayColour}Invertimos${endColour} ${yellowColour}$apuesta€${endColour} ${grayColour}y nuestra secuencia se queda en${endColour}"
+  echo -e "${yellowColour}[+]${endColour} ${grayColour}Tenemos${endColour} ${yellowColour}$money€${endColour}"
+
 
   tput civis
   while true; do
     random_number=$(($RANDOM % 37))
+    echo -e "${yellowColour}[+]${endColour} ${grayColour}Invertimos${endColour} ${yellowColour}$apuesta€${endColour} ${grayColour}y nuestra secuencia se queda en${endColour}"
+    echo -e "${yellowColour}[+]${endColour} ${grayColour}Tenemos${endColour} ${yellowColour}$money€${endColour}"
 
     echo -e "\n${yellowColour}[+]${endColour} ${grayColour}Ha salido el numero${endColour} ${blueColour}$random_number${endColour}"
-      if [ "$par_impar" == "par" ]; then
-        if [ ! "$random_number" -eq 0 ]; then
-          if [ "$(($random_number % 2))" -eq 0 ]; then
-            echo -e "${yellowColour}[+]${endColour} ${grayColour}El numero es par, ganas${endColour}"
-          else
-            echo -e "${redColour}[!] El numero es impar, pierdes!!${endColour}"
+   
+    if [ "$par_impar" == "par" ]; then
+            if [ "$(($random_number % 2))" -eq 0 ] && [ "$random_number" -ne 0 ]; then
 
-          fi
-        else
-            echo -e "${redColour}[!] El numero es 0, pierdes!!${endColour}"
-        fi
-      fi
+              echo -e "${yellowColour}[+]${endColour} ${grayColour}El numero es par, ganas${endColour}"
+              reward=$(($apuesta * 2))
+              let money+=$reward
 
-    sleep 1
+              echo -e "${yellowColour}[+]${endColour} ${grayColour}Tienes${endColour} ${yellowColour}$money€${endColour}"
+              
+              my_sequence+=($apuesta)
+              my_sequence=(${my_sequence[@]})
+
+              echo -e "${yellowColour}[+]${endColour} ${grayColour}Nuestra nueva secuencia es${endColour} ${greenColour}[${my_sequence[@]}]${endColour}"
+          
+                  if [ "${#my_sequence[@]}" -ne 1 ]; then
+                    apuesta=$((${my_sequence[0]} + ${my_sequence[-1]}))
+                  elif [ "${#my_sequence[@]}" -eq 1 ]; then
+                    apuesta=${my_sequence[0]}
+                  fi
+
+            elif [ "$random_number" -eq 0 ]; then
+              echo -e "${redColour}[!] El numero es 0, pierdes!!${endColour}"
+            else
+              echo -e "${redColour}[!] El numero es impar, pierdes!!${endColour}"
+            fi
+    fi
+
+    sleep 2
 
   done
 
